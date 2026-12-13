@@ -1,0 +1,230 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=0.95in,top=0.85in,footskip=0.45in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+% ---- author block: change these three lines to rebrand the paper ----
+\newcommand{\authorname}{Jimmy Edgar}
+\newcommand{\authoraffil}{Independent Researcher, Department of Low-Bandwidth Communication}
+\newcommand{\footerline}{@jimmyedgar $\cdot$ Working Paper No.\ $<1$ bit}
+% ----------------------------------------------------------------------
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\ttfamily \footerline}
+\fancyfoot[R]{\small \thepage}
+
+\captionsetup{font=small,labelfont=bf}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\wyd}{``wyd''}
+\newcommand{\nm}{``nm hbu''}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\E}{\mathcal{E}}
+
+\title{\vspace{-1.2cm}\Large ``wyd'' Contains Less Than One Bit: An Information-Theoretic Analysis of the Minimum-Effort Protocol, with a Proof That an Infinitely Long Dry Conversation Conveys Exactly One Bit}
+\author{\authorname\\[2pt]\normalsize \authoraffil}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+\noindent The opening \wyd{} and its canonical reply \nm{} form the most widely deployed protocol in modern courtship. We give it the Shannon analysis it never asked for. A dry texter is an erasure channel: with probability $\varepsilon$ they say what they are doing, and otherwise they send an evasive string that is independent of the truth. The capacity is $\varepsilon\log_2 M$ bits per message, which at the calibrated $\varepsilon=1/20$ and $M=16$ activities is $0.2$ bits. Because honesty decays as the conversation dries out, every finite \wyd{} conversation conveys less than one bit, and an infinitely long one conveys exactly one. Of the 2.17 bits of entropy in a typical reply, 91\% is noise. The text \wyd{} carries zero bits about the sender's intent; its timestamp carries 0.22. The probability that you ever find out what they are doing is 22\%.
+\end{abstract}
+
+\section{The Dry-Texter Channel}
+
+\begin{definition}[Dry-texter channel]\label{def:channel}
+In round $k=1,2,\dots$ a sender asks \wyd. The receiver's current activity $Y_k$ is drawn i.i.d.\ from a set $\A$ of $M$ activities. With probability $\varepsilon_k=\varepsilon_0\,q^{k-1}$ the reply is honest, $R_k=Y_k$; otherwise $R_k=S_k$, an \emph{evasive string} drawn from a distribution $\sigma$ on a set $\E=\{\text{\nm},\text{``nothing''},\text{``chillin''},\dots\}$ disjoint from $\A$, independently of everything else. The parameter $q\in(0,1)$ is the \emph{drying rate}.
+\end{definition}
+
+\begin{theorem}[``wyd'' contains less than one bit]\label{thm:main}
+For any distribution of what the receiver is actually doing, the $k$-th reply carries at most $\varepsilon_k\log_2 M$ bits about it, and an $n$-round conversation carries at most
+\[
+  I(Y_1,\dots,Y_n;R_1,\dots,R_n)\;\le\;\varepsilon_0\log_2 M\;\frac{1-q^n}{1-q}\quad\text{bits.}
+\]
+With $\varepsilon_0=1/20$, $M=16$ and $q=4/5$, the first reply carries $0.2$ bits and an $n$-round conversation carries at most $1-0.8^n<1$ bit, with equality when all activities are equally likely. Every finite \wyd{} conversation therefore contains less than one bit, and in the limit the infinite conversation contains exactly one.
+\end{theorem}
+
+\begin{proof}
+Fix $k$ and drop the subscript. Since $\A\cap\E=\varnothing$, the reply reveals whether it was honest. If $R\in\A$ then $Y=R$ and nothing is left to learn. If $R=s\in\E$ then $R$ is independent of $Y$, so $H(Y\mid R=s)=H(Y)$. Hence $H(Y\mid R)=(1-\varepsilon)H(Y)$ and $I(Y;R)=\varepsilon H(Y)\le\varepsilon\log_2 M$, with equality for uniform $Y$. Pairs $(Y_k,R_k)$ are independent across rounds, so the mutual informations add, and the geometric sum gives the bound. In the calibration $\varepsilon_0\log_2 M=\tfrac1{20}\cdot4=0.2=1-q$, so the sum is $1-0.8^n$, which tends to $1$ and never reaches it.
+\end{proof}
+
+\noindent The single bit available in the limit is, in our reading of the data, whether they are interested. The reader may already know it.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  st/.style={draw,thick,rounded corners=2pt,minimum width=2.9cm,minimum height=0.62cm,font=\sffamily\small},
+  ar/.style={-{Stealth[length=2.2mm]},thick},
+  lab/.style={font=\footnotesize,fill=white,inner sep=1.2pt}]
+  \node[st,fill=blue!6] (y1) at (0,1.6) {watching a show};
+  \node[st,fill=blue!6] (y2) at (0,0.6) {at the gym};
+  \node[st,fill=blue!6] (y3) at (0,-0.4) {out with friends};
+  \node[font=\small] at (0,-1.15) {$\vdots$};
+  \node[st,fill=blue!6] (y4) at (0,-1.9) {lying in bed};
+  \node[st,fill=blue!6] (r1) at (7.2,1.6) {watching a show};
+  \node[st,fill=blue!6] (r2) at (7.2,0.6) {at the gym};
+  \node[st,fill=blue!6] (r3) at (7.2,-0.4) {out with friends};
+  \node[font=\small] at (7.2,-1.15) {$\vdots$};
+  \node[st,fill=blue!6] (r4) at (7.2,-1.9) {lying in bed};
+  \node[st,fill=red!8,minimum height=1.0cm,align=center] (e) at (7.2,-3.4) {\nm, ``nothing'',\\``chillin'', ``u'', \dots};
+  \foreach \i in {1,2,3,4} {\draw[ar,blue!60!black] (y\i) -- (r\i);}
+  \foreach \i in {1,2,3,4} {\draw[ar,red!60!black,dashed,opacity=0.8] (y\i.south east) to[out=-35,in=180] (e.west);}
+  \node[lab,text=blue!60!black] at (3.6,1.85) {honest, $\varepsilon$};
+  \node[lab,text=red!60!black] at (2.6,-3.3) {evasive, $1-\varepsilon$};
+  \node[font=\sffamily\small\bfseries] at (0,2.45) {what they are doing, $Y$};
+  \node[font=\sffamily\small\bfseries] at (7.2,2.45) {what they say, $R$};
+\end{tikzpicture}
+\caption{The dry texter as an $M$-ary erasure channel (Definition~\ref{def:channel}). With probability $\varepsilon$ the activity passes through unchanged; otherwise it is replaced by an evasive string that is the same whatever they are doing. In the classical erasure channel the receiver at least sees a symbol ``?'' \cite{elias1955}; here the erasure symbol is \nm.}
+\label{fig:channel}
+\end{figure}
+
+\section{Capacity}
+
+\begin{theorem}[Capacity of a dry texter]\label{thm:capacity}
+A dry texter with honesty $\varepsilon$ and $M$ activities has Shannon capacity \cite{shannon1948}
+\[
+  C=\max_{p_Y} I(Y;R)=\varepsilon\log_2 M \quad\text{bits per \wyd},
+\]
+achieved when the receiver's activities are equally likely. At $\varepsilon=1/20$ and $M=16$, $C=0.2$ bits.
+\end{theorem}
+
+\begin{proof}
+From the proof of Theorem~\ref{thm:main}, $I(Y;R)=\varepsilon H(Y)$ for every input distribution, and $H(Y)\le\log_2M$ with equality exactly at the uniform distribution \cite{cover2006}.
+\end{proof}
+
+\noindent By the converse of the channel coding theorem, no follow-up strategy, emoji or double text can push more than $C$ bits per round through this channel. Hartley \cite{hartley1928} would have credited the question with $\log_2 16=4$ bits, the information needed to name one of sixteen activities; the dry texter delivers one twentieth of it.
+
+\begin{corollary}[Twenty \wyd{}s]\label{cor:twenty}
+If honesty does not decay ($q=1$), the number of \wyd{}s until the first honest reply is geometric with mean $1/\varepsilon=20$. If it decays at the calibrated $q=4/5$, the probability of ever receiving an honest reply is
+\[
+  1-\prod_{k\ge1}\bigl(1-\tfrac1{20}(0.8)^{k-1}\bigr)\approx 0.224 .
+\]
+\end{corollary}
+
+\begin{proof}
+The honesty events are independent with probabilities $\varepsilon_k$. With $q=1$ the first success is geometric. With $q<1$ the probability of no success ever is the infinite product, which converges because $\sum_k\varepsilon_k<\infty$; numerically it is $0.776$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=5.6cm,
+  xmin=0.3, xmax=20.7, ymin=0, ymax=1.18,
+  xlabel={round $k$ of the \wyd{} / \nm{} conversation}, ylabel={bits},
+  axis lines=left, tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  xtick={1,5,10,15,20},
+  legend style={font=\footnotesize,draw=none,at={(0.98,0.42)},anchor=east},legend cell align=left]
+  \addplot[ybar,area legend,bar width=7pt,fill=red!45,draw=red!60!black,samples at={1,...,20}] {0.2*0.8^(x-1)};
+  \addlegendentry{capacity of round $k$, $0.2\cdot0.8^{k-1}$}
+  \addplot[very thick,blue!70!black,mark=*,mark size=1.4pt,samples at={1,...,20}] {1-0.8^x};
+  \addlegendentry{total conveyed, $1-0.8^{k}$}
+  \addplot[thick,dashed,black,domain=0.3:20.7] {1};
+  \addlegendentry{one bit (never reached)}
+\end{axis}
+\end{tikzpicture}
+\caption{Information per round and in total under the calibration of Theorem~\ref{thm:main}. The per-round capacity falls to zero geometrically; the total approaches one bit from below. After ten rounds the conversation has conveyed $0.89$ bits, after twenty $0.99$.}
+\label{fig:decay}
+\end{figure}
+
+\section{Signal and Noise}
+
+A reply to \wyd{} is not short of entropy. It is short of entropy about anything.
+
+\begin{proposition}[Mostly noise]\label{prop:noise}
+The entropy of a single reply decomposes as
+\[
+  H(R)=h(\varepsilon)+(1-\varepsilon)\,H(\sigma)+\varepsilon\,H(Y),
+\]
+where $h$ is the binary entropy function, and only the last term, $I(Y;R)$, concerns what the receiver is doing. With the evasive distribution of Figure~\ref{fig:noise}, $H(\sigma)=1.77$ bits, and with $\varepsilon=1/20$ and uniform $Y$ on 16 activities, $H(R)=2.17$ bits, of which $0.20$ bits (9\%) is signal and 91\% is noise.
+\end{proposition}
+
+\begin{proof}
+Let $B$ indicate an honest reply. Since $\A\cap\E=\varnothing$, $B$ is a function of $R$, so $H(R)=H(B)+H(R\mid B)$ by the chain rule. Given $B=1$, $R=Y$; given $B=0$, $R\sim\sigma$. The numbers are $h(0.05)=0.286$, $0.95\times1.768=1.680$ and $0.05\times4=0.2$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.82\textwidth, height=5.0cm,
+  ybar, bar width=16pt, ymin=0, ymax=0.78, xmin=0.4, xmax=6.6,
+  ylabel={probability $\sigma(s)$},
+  xtick={1,...,6}, xticklabels={nm hbu,nothing,chillin,hbu,u,lol},
+  axis lines=left,
+  tick label style={font=\footnotesize}, label style={font=\footnotesize}]
+  \addplot[fill=red!40,draw=red!60!black] coordinates {(1,0.62) (2,0.14) (3,0.10) (4,0.06) (5,0.05) (6,0.03)};
+  \node[font=\scriptsize,above] at (axis cs:1,0.62) {0.69 bits};
+  \node[font=\scriptsize,above] at (axis cs:2,0.14) {2.84};
+  \node[font=\scriptsize,above] at (axis cs:3,0.10) {3.32};
+  \node[font=\scriptsize,above] at (axis cs:4,0.06) {4.06};
+  \node[font=\scriptsize,above] at (axis cs:5,0.05) {4.32};
+  \node[font=\scriptsize,above] at (axis cs:6,0.03) {5.06};
+\end{axis}
+\end{tikzpicture}
+\caption{Illustrative evasive distribution $\sigma$, with the surprisal $-\log_2\sigma(s)$ of each string above its bar. The rarer strings are more surprising, but since $S$ is independent of $Y$, surprise is all they carry: a reply of ``lol'' is $5.06$ bits of information about nothing.}
+\label{fig:noise}
+\end{figure}
+
+\begin{remark}[Cooperative principle]
+Grice's maxim of Quantity asks a speaker to make a contribution as informative as required \cite{grice1975}. \nm{} satisfies the letter of the maxim in a world where nothing is required. Its final three characters are an automatic repeat request: having transmitted nothing, the receiver asks the sender to transmit. When both parties run the protocol, each sends only requests to send, which is the textbook definition of a deadlock. Zipf's principle of least effort predicts exactly this outcome when the speaker's economy is the only one represented \cite{zipf1949}.
+\end{remark}
+
+\section{What the Question Says About the Sender}
+
+Theorem~\ref{thm:main} concerns the reply. The question itself fares worse.
+
+\begin{proposition}[The text carries nothing; the timestamp carries something]\label{prop:sender}
+Let the sender's intent $X$ take the values bored, wants to make plans, late-night, and checking you are alive, with illustrative probabilities $0.40,0.25,0.25,0.10$. If the sender types \wyd{} whatever $X$ is, the text carries $I(X;\text{text})=0$ bits. If the message is sent during the day with probabilities $0.6,0.7,0.05,0.6$ respectively, the time of sending carries $I(X;T)=0.22$ bits, and a \wyd{} received at night is late-night intent with probability $0.46$, up from $0.25$.
+\end{proposition}
+
+\begin{proof}
+A constant is independent of every random variable, so its mutual information with $X$ is zero. For the timestamp, $P(\text{day})=0.4875$, and $I(X;T)=\sum_{x,t}p(x,t)\log_2\frac{p(t\mid x)}{p(t)}=0.222$ bits. By Bayes, $P(\text{late-night}\mid\text{night})=0.25\times0.95/0.5125=0.463$.
+\end{proof}
+
+\noindent The intent has entropy $H(X)=1.86$ bits, so the clock answers 12\% of the question and the message answers none of it.
+
+\begin{remark}[Efficiency]
+Shannon estimated the entropy of printed English at between roughly $0.6$ and $1.3$ bits per letter \cite{shannon1951}, so three letters of ordinary prose should carry somewhere between $1.8$ and $3.9$ bits. \wyd{} uses three letters to carry zero bits about its sender and to solicit $0.2$ bits from its recipient. We are not aware of a more economical way to use the alphabet to say nothing.
+\end{remark}
+
+\section{Conclusion}
+
+We have modelled the dry texter as an erasure channel whose erasure symbol is \nm. Its capacity is $\varepsilon\log_2M$, about a fifth of a bit per message under our calibration, and because honesty dries up as the conversation goes on, the whole conversation, however long, conveys less than one bit. Most of what a reply contains is noise, the question itself contains nothing, and the most informative part of a \wyd{} is the time it was sent. The practical recommendation follows from the converse of the coding theorem: no phrasing of the question can beat the channel, so the only way to increase capacity is to change the channel. We note in passing that phone calls exist. This paper extends the series on height \cite{edgar2026a}, body count \cite{edgar2026b} and situationships \cite{edgar2026c}.
+
+\paragraph{Data and code availability.} None, as is traditional.
+
+\begin{thebibliography}{99}\small
+\bibitem{cover2006} T.~M. Cover and J.~A. Thomas. \emph{Elements of Information Theory}. 2nd edition, Wiley, 2006.
+\bibitem{edgar2026a} J.~Edgar. On the hyperinflation of self-reported height on dating platforms. Working Paper No.\ $6'0''$, 2026.
+\bibitem{edgar2026b} J.~Edgar. On the conservation of body count. Working Paper No.\ $\sqrt2$, 2026.
+\bibitem{edgar2026c} J.~Edgar. The situationship is a Ponzi scheme. Working Paper No.\ $t^\star\approx3$, 2026.
+\bibitem{elias1955} P.~Elias. Coding for noisy channels. \emph{IRE Convention Record}, Part 4, 1955.
+\bibitem{grice1975} H.~P. Grice. Logic and conversation. In P.~Cole and J.~L. Morgan, editors, \emph{Syntax and Semantics, Vol.~3: Speech Acts}, pages 41--58. Academic Press, 1975.
+\bibitem{hartley1928} R.~V.~L. Hartley. Transmission of information. \emph{Bell System Technical Journal}, 7(3):535--563, 1928.
+\bibitem{shannon1948} C.~E. Shannon. A mathematical theory of communication. \emph{Bell System Technical Journal}, 27(3):379--423 and 27(4):623--656, 1948.
+\bibitem{shannon1951} C.~E. Shannon. Prediction and entropy of printed English. \emph{Bell System Technical Journal}, 30(1):50--64, 1951.
+\bibitem{zipf1949} G.~K. Zipf. \emph{Human Behavior and the Principle of Least Effort}. Addison-Wesley, 1949.
+\end{thebibliography}
+
+\end{document}
